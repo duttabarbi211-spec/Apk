@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Naruto vs Sasuke — 2 Player</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#fff;font-family:system-ui,Arial;overflow:hidden;touch-action:none}
+#wrap{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;gap:6px}
+h1{font-size:clamp(17px,4vw,25px);margin:0;color:#ffd76a;text-align:center}
+#hud{width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel{background:#202d43;border:1px solid #52617b;border-radius:10px;padding:6px}
+.name{font-weight:800;font-size:13px;display:flex;justify-content:space-between}
+.bar{height:12px;background:#101522;border-radius:8px;overflow:hidden;margin-top:4px}.fill{height:100%;width:100%;transition:width .1s}
+#hp1{background:#ff8b28}#hp2{background:#4c9cff}
+#arena{width:min(100%,980px);flex:1;min-height:190px;max-height:520px;position:relative;border:2px solid #667b9c;border-radius:14px;overflow:hidden;background:linear-gradient(#192b4a 0 56%,#52627a 56% 60%,#27374a 60%);box-shadow:0 0 24px #0008}
+#arena:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 75%,#a9c5df22,transparent 60%),repeating-linear-gradient(90deg,transparent 0 70px,#ffffff08 71px 73px)}
+#arena canvas{width:100%;height:100%;display:block}
+#message{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:900;text-shadow:0 2px 4px #000;font-size:clamp(12px,3vw,19px);pointer-events:none}
+#controls{width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.playerControls{background:#1b273a;border:1px solid #40516b;border-radius:12px;padding:7px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.playerControls h3{grid-column:1/-1;margin:0;text-align:center;font-size:13px}
+button{border:0;border-radius:9px;background:#344b6a;color:white;font-weight:800;padding:10px 3px;min-height:40px;font-size:clamp(10px,2.5vw,13px);box-shadow:inset 0 -3px #172438;touch-action:none}
+button:active,.pressed{filter:brightness(1.45);transform:translateY(1px)}
+.p1 button{background:#a84f19}.p2 button{background:#235d9e}
+.special{background:#7142a5!important}.clash{background:#b78a19!important}.push{background:#536b7c!important}
+#foot{font-size:10px;color:#c3cee0;text-align:center}
+@media(max-height:600px){#wrap{padding:4px;gap:4px}.playerControls{padding:4px;gap:3px}button{min-height:32px;padding:5px 2px}.panel{padding:4px}}
+</style>
+</head>
+<body><div id="wrap">
+<div style="width:min(100%,980px);display:flex;align-items:center;justify-content:center;gap:12px"><h1>🍥 NARUTO vs SASUKE ⚡ — 2 PLAYER</h1><button id="restartBtn" style="background:#596579;min-height:32px;padding:6px 12px">↻ RESTART</button></div>
+<div id="hud">
+ <div class="panel"><div class="name"><span>🟠 NARUTO</span><span id="hp1t">100 HP</span></div><div class="bar"><div id="hp1" class="fill"></div></div></div>
+ <div class="panel"><div class="name"><span>🔵 SASUKE</span><span id="hp2t">100 HP</span></div><div class="bar"><div id="hp2" class="fill"></div></div></div>
+</div>
+<div id="arena"><canvas id="game"></canvas><div id="message">READY? FIGHT!</div></div>
+<div id="controls">
+ <div class="playerControls p1">
+  <h3>PLAYER 1 — NARUTO</h3>
+  <button data-p="1" data-a="left">◀ LEFT</button><button data-p="1" data-a="jump">⬆ JUMP</button><button data-p="1" data-a="right">RIGHT ▶</button>
+  <button data-p="1" data-a="punch">PUNCH</button><button data-p="1" data-a="kick">KICK</button><button data-p="1" data-a="block">BLOCK</button>
+  <button data-p="1" data-a="rasengan" class="special">RASENGAN</button><button data-p="1" data-a="clone" class="special">SHADOW CLONE</button><button data-p="1" data-a="ultimate" class="special">BIJUU BLAST</button>
+  <button data-p="1" data-a="clash" class="clash">CLASH 1</button><button data-p="1" data-a="push" class="push">PUSH 1</button><button data-p="1" data-a="charge">CHAKRA</button>
+ </div>
+ <div class="playerControls p2">
+  <h3>PLAYER 2 — SASUKE</h3>
+  <button data-p="2" data-a="left">◀ LEFT</button><button data-p="2" data-a="jump">⬆ JUMP</button><button data-p="2" data-a="right">RIGHT ▶</button>
+  <button data-p="2" data-a="punch">PUNCH</button><button data-p="2" data-a="kick">KICK</button><button data-p="2" data-a="block">BLOCK</button>
+  <button data-p="2" data-a="chidori" class="special">CHIDORI</button><button data-p="2" data-a="fire" class="special">FIRE STYLE</button><button data-p="2" data-a="ultimate" class="special">SUSANOO</button>
+  <button data-p="2" data-a="clash" class="clash">CLASH 2</button><button data-p="2" data-a="push" class="push">PUSH 2</button><button data-p="2" data-a="charge">CHAKRA</button>
+ </div>
+</div>
+<div id="foot">Touch buttons or use keyboard: P1 A/D/W/F/G/H · P2 ←/→/↑/1/2/3 · Press both CLASH buttons, then both PUSH buttons to win the Rasengan vs Chidori clash.</div>
+</div>
+<script>
+(()=> {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),arena=document.getElementById('arena');
+let W=900,H=380,ground=300,frame=0,clash=null,flash=0,gameOver=false;
+function resize(){const r=arena.getBoundingClientRect();canvas.width=Math.max(320,Math.floor(r.width*devicePixelRatio));canvas.height=Math.max(190,Math.floor(r.height*devicePixelRatio));W=canvas.width;H=canvas.height;ground=H*.79}
+addEventListener('resize',resize);resize();
+const players=[
+ {x:W*.23,y:ground, vx:0,vy:0,hp:100,chakra:55,dir:1,color:'#ff8b28',name:'NARUTO',cool:0,block:false,act:'',anim:0},
+ {x:W*.77,y:ground,vx:0,vy:0,hp:100,chakra:55,dir:-1,color:'#4c9cff',name:'SASUKE',cool:0,block:false,act:'',anim:0}
+];
+const held={},keys={a:['1','left'],d:['1','right'],w:['1','jump'],f:['1','punch'],g:['1','kick'],h:['1','block'],ArrowLeft:['2','left'],ArrowRight:['2','right'],ArrowUp:['2','jump'],'1':['2','punch'],'2':['2','kick'],'3':['2','block']};
+function act(p,a){const q=players[p-1],other=players[2-p];if(gameOver)return;
+ if(a==='left'||a==='right'){held[p+a]=true;return}
+ if(a==='block'){q.block=true;return}
+ if(a==='charge'){q.chakra=Math.min(100,q.chakra+22);q.act='CHAKRA';q.anim=18;return}
+ if(a==='jump'&&q.y>=ground-2){q.vy=-H*.16;return}
+ if(a==='clash'){
+   if(!clash)clash={active:true,ready:{1:false,2:false},score:{1:0,2:0},time:300};
+   clash.ready[p]=true;
+   msg(clash.ready[1]&&clash.ready[2]?'🍥 RASENGAN vs CHIDORI ⚡ — BOTH PRESS PUSH!':'WAITING FOR THE OTHER PLAYER TO PRESS CLASH...');
+   return
+ }
+ if(a==='push'){
+   if(clash&&clash.active&&clash.ready[1]&&clash.ready[2]){
+     clash.score[p]=Math.min(10,clash.score[p]+1);
+     msg('🍥 NARUTO '+clash.score[1]+'  —  '+clash.score[2]+' SASUKE ⚡');
+     if(clash.score[p]>=10){
+       const winner=p-1,loser=1-winner;
+       players[loser].hp=Math.max(0,players[loser].hp-30);
+       players[winner].chakra=Math.min(100,players[winner].chakra+25);
+       players[loser].vx=players[winner].dir*H*.075;
+       clash=null;flash=35;
+       msg(winner===0?'🍥 NARUTO WINS THE CLASH!':'⚡ SASUKE WINS THE CLASH!');
+       if(players[loser].hp<=0){gameOver=true;msg(players[winner].name+' WINS! PRESS RESTART');}
+     }
+   } else {msg('PRESS BOTH CLASH BUTTONS FIRST!')}
+   return
+ }
+ if(q.cool>0)return;
+ const costs={punch:0,kick:0,rasengan:28,clone:18,ultimate:55,chidori:28,fire:22};
+ const cost=costs[a]??0;if(q.chakra<cost){msg('NOT ENOUGH CHAKRA — CHARGE!');return}q.chakra-=cost;q.cool=a==='punch'||a==='kick'?14:42;q.act=a.toUpperCase();q.anim=24;
+ let range=Math.abs(other.x-q.x),hit=range<(a==='ultimate'?H*.95:H*.62);
+ if(a==='clone'||a==='fire'||a==='ultimate'||a==='rasengan'||a==='chidori')hit=true;
+ if(hit){let dmg={punch:5,kick:8,rasengan:19,chidori:19,clone:10,fire:14,ultimate:30}[a]||5;if(other.block)dmg=Math.ceil(dmg*.25);other.hp=Math.max(0,other.hp-dmg);other.vx=q.dir*(a==='ultimate'?H*.045:H*.025);flash=10;msg(q.name+' — '+q.act+'!');}
+ if(other.hp<=0){gameOver=true;msg(q.name+' WINS! PRESS R TO RESTART')}
+}
+function msg(s){document.getElementById('message').textContent=s}
+document.getElementById("restartBtn").addEventListener("click",()=>location.reload());
+document.querySelectorAll('button[data-a]').forEach(b=>{
+ const p=b.dataset.p,a=b.dataset.a;
+ const down=e=>{e.preventDefault();b.classList.add('pressed');act(p,a)};
+ const up=e=>{e.preventDefault();b.classList.remove('pressed');held[p+a]=false;if(a==='block')players[p-1].block=false};
+ b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
+});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'){location.reload();return}const v=keys[e.key]||keys[e.key.toLowerCase()];if(v&&!e.repeat){e.preventDefault();act(v[0],v[1])}});
+addEventListener('keyup',e=>{const v=keys[e.key]||keys[e.key.toLowerCase()];if(v){held[v[0]+v[1]]=false;if(v[1]==='block')players[+v[0]-1].block=false}});
+function drawFighter(p,i){const x=p.x,y=p.y,scale=H/380;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // shadow
+ ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,0,34,8,0,0,Math.PI*2);ctx.fill();
+ // legs
+ ctx.fillStyle=i===0?'#253c91':'#222b42';ctx.fillRect(-18,-48,14,46);ctx.fillRect(5,-48,14,46);
+ // torso
+ ctx.fillStyle=i===0?'#f07825':'#263b68';ctx.fillRect(-23,-105,46,60);
+ // arms
+ ctx.strokeStyle=i===0?'#f4b58c':'#e4b58d';ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-19,-94);ctx.lineTo(-31,-66);ctx.moveTo(19,-94);ctx.lineTo(31,-68);ctx.stroke();
+ // head
+ ctx.fillStyle='#f2c39c';ctx.beginPath();ctx.arc(0,-124,22,0,Math.PI*2);ctx.fill();
+ // hair
+ ctx.fillStyle=i===0?'#f3a51e':'#171d2c';ctx.beginPath();ctx.moveTo(-22,-128);ctx.lineTo(-27,-151);ctx.lineTo(-10,-142);ctx.lineTo(0,-159);ctx.lineTo(9,-143);ctx.lineTo(25,-151);ctx.lineTo(20,-122);ctx.closePath();ctx.fill();
+ // headband
+ ctx.fillStyle='#8999ae';ctx.fillRect(-18,-133,36,7);ctx.fillStyle='#35465e';ctx.fillRect(-5,-132,10,5);
+ // face
+ ctx.fillStyle='#1c2534';ctx.fillRect(5,-124,5,3);
+ if(p.block){ctx.strokeStyle='#b7e5ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,-82,45,0,Math.PI*2);ctx.stroke()}
+ if(p.anim>0){ctx.fillStyle=i===0?'#ff9b26':'#5fcaff';ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(p.dir*34,-83,15+Math.sin(frame)*5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ ctx.restore();
+}
+function loop(){frame++;if(clash&&clash.active&&clash.ready[1]&&clash.ready[2]){clash.time--;if(clash.time<=0){clash=null;msg("CLASH ENDED — TRY AGAIN!");}}ctx.clearRect(0,0,W,H);
+ // background scenery
+ ctx.fillStyle='#1b3453';ctx.fillRect(0,0,W,H*.55);ctx.fillStyle='#344c65';ctx.fillRect(0,H*.55,W,H*.24);ctx.fillStyle='#26384b';ctx.fillRect(0,H*.79,W,H*.21);
+ for(let i=0;i<9;i++){let bx=i*W/8;ctx.fillStyle='#172b42';ctx.beginPath();ctx.moveTo(bx,H*.56);ctx.lineTo(bx+W*.045,H*.2+(i%3)*18);ctx.lineTo(bx+W*.09,H*.56);ctx.fill()}
+ ctx.strokeStyle='#91a9c5';ctx.globalAlpha=.18;for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(i*W/8,H*.79);ctx.lineTo(i*W/8,H);ctx.stroke()}ctx.globalAlpha=1;
+ if(clash&&clash.active&&clash.ready[1]&&clash.ready[2]){
+   const pulse=0.6+0.4*Math.sin(frame*.4), cy=ground-H*.30;
+   ctx.save();ctx.globalAlpha=.65+pulse*.3;
+   ctx.shadowBlur=24;ctx.shadowColor='#ff9d35';ctx.strokeStyle='#ffad35';ctx.lineWidth=24;
+   ctx.beginPath();ctx.moveTo(players[0].x+20,cy);ctx.lineTo(W/2,cy);ctx.stroke();
+   ctx.shadowColor='#54cfff';ctx.strokeStyle='#54cfff';ctx.lineWidth=20;
+   ctx.beginPath();ctx.moveTo(players[1].x-20,cy);ctx.lineTo(W/2,cy);ctx.stroke();
+   ctx.shadowBlur=18;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W/2,cy,16+pulse*8,0,Math.PI*2);ctx.fill();
+   ctx.shadowBlur=0;ctx.font='bold '+Math.max(16,H*.055)+'px system-ui';ctx.textAlign='center';
+   ctx.fillText('RASENGAN '+clash.score[1]+'  VS  '+clash.score[2]+' CHIDORI',W/2,H*.18);
+   ctx.restore();
+ }
+ players.forEach((p,i)=>{let o=players[1-i];p.dir=o.x>p.x?1:-1;
+  if(held[(i+1)+'left'])p.x-=W*.009;if(held[(i+1)+'right'])p.x+=W*.009;
+  p.vy+=H*.00065;p.y+=p.vy;if(p.y>ground){p.y=ground;p.vy=0}
+  p.x+=p.vx;p.vx*=.84;p.x=Math.min(W-35,Math.max(35,p.x));
+  if(p.cool>0)p.cool--;if(p.anim>0)p.anim--;drawFighter(p,i);
+  // chakra meter beneath fighter
+  ctx.fillStyle='#101b2a';ctx.fillRect(p.x-31,p.y+12,62,5);ctx.fillStyle=i===0?'#ff9d35':'#53b9ff';ctx.fillRect(p.x-31,p.y+12,62*p.chakra/100,5);
+ });
+ if(flash>0){ctx.fillStyle='#fff';ctx.globalAlpha=flash/40;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;flash--}
+ players.forEach((p,i)=>{document.getElementById('hp'+(i+1)).style.width=p.hp+'%';document.getElementById('hp'+(i+1)+'t').textContent=Math.ceil(p.hp)+' HP · '+Math.ceil(p.chakra)+' chakra'});
+ requestAnimationFrame(loop)}
+loop();
+})();
+</script></body></html>
